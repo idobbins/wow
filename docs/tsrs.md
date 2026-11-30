@@ -38,6 +38,6 @@ Run on a shared machine with `RAYON_NUM_THREADS=4`, one heavy job at a time, and
 6. **Remove the old check.** Swap `tsc` for `tsrs` in the scripts, `tsc -b` for `tsrs -b` in a build, and remove `oxlint-tsgolint`. Remove `typescript` too, unless `pnpm why typescript` shows a tool that imports it.
 
    *Check:* the check passes, one planted break makes it fail, and `diff -r` of a build's output against the old build's is empty, or each difference is explained.
-7. **Land it** with the timings and both diffs in the unit's proof (wow 13).
+7. **Land it** with the timings and both diffs in the issue's proof (wow 13).
 
 tsrs lacks `--init`, `--showConfig` and `--generateTrace`, and its `--watch` doesn't run on Windows ([compatibility](https://github.com/oxc-project/tsrs/blob/main/docs/COMPATIBILITY.md)).

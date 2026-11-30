@@ -26,28 +26,28 @@ Every background job, scheduled function or action that fails writes a row to th
 wow 4 makes production the last check. After each deploy, it fetches the key pages and their assets, compares client errors with the last release, and also:
 
 - **Calls the server.** It signs in as a production test account and calls each critical server path once: the query a key page loads, each mutation a core flow makes, each action that calls an outside service. Any failure is red. A page that renders proves the bundle, not the server.
-- **Owns the account.** The test account is real and separate: no billing, marked so analytics and emails skip it, and its data cleaned by the calls themselves. Its credentials are a secret, so the project opens a `secret` item on its ledger (wow 12) naming where they will live, and never puts them in the repo.
+- **Owns the account.** The test account is real and separate: no billing, marked so analytics and emails skip it, and its data cleaned by the calls themselves. Its credentials are a secret, so the project asks the operator for them (wow 12), naming where they will live, and never puts them in the repo.
 - **Watches the traffic.** Each hour, a watch counts each key event (a sign-up, a message sent, a job finished) and compares it with the same hour a week before. A drop to zero where last week had some is red, sent to a staff address. Setting that address up is a send outside the team, so it's an `action` item on the ledger.
 - **Reports, never rolls back.** A red goes to the operator at once (wow 11), and rolling back stays the operator's call.
 
 ## Core flows
 
-Each project lists the flows its users can't do without in `.wow/core-flows.jsonl`, one per line, each marked by how well scenarios cover it. Refresh it from user feedback, incidents and production errors: a flow that broke in production gets a line, or its line drops a status. Every gap is a node in the graph (wow 13), so it gets planned like any other work.
+Each project lists the flows its users can't do without in `.wow/core-flows.jsonl`, one per line, each marked by how well scenarios cover it. Refresh it from user feedback, incidents and production errors: a flow that broke in production gets a line, or its line drops a status. Every gap is an issue in Linear (wow 13), so it gets planned like any other work.
 
 | Field | What it holds |
 | --- | --- |
-| `id` | Four digits, the next free number, as in the graph. Never changed, never reused. |
+| `id` | Four digits, the next free number. Never changed, never reused. |
 | `created`, `updated` | UTC to the second, `2026-11-17T19:50:00Z`. |
 | `title` | The flow, as the user would say it, in one line. |
 | `status` | `covered`, `partly` or `uncovered`. |
 | `scenarios` | The checks that drive it, as paths or test names. `[]` when uncovered. |
-| `node` | For `partly` and `uncovered`, the id of the open node that closes the gap. No `node` when covered. |
+| `issue` | For `partly` and `uncovered`, the Linear issue that closes the gap, as `FL-12`. No `issue` when covered. |
 
 ```sh
-jq -r 'select(.status != "covered") | "\(.id) \(.status) \(.title) -> node \(.node)"' .wow/core-flows.jsonl
+jq -r 'select(.status != "covered") | "\(.id) \(.status) \(.title) -> \(.issue)"' .wow/core-flows.jsonl
 ```
 
-`wow-guard core-flows` checks each line as `wow-guard dag` does (one JSON object, known fields, ids unique and sorted, UTC times), plus the status, scenarios that match it, a node on every gap and none on a covered flow, and that each node is in `.wow/dag.jsonl` and isn't done yet: a done node means the flow is covered now, or needs a new one. `wow-guard all` skips a repo without the file.
+`wow-guard core-flows` checks each line (one JSON object, known fields, ids unique and sorted, UTC times), plus the status, scenarios that match it, and an issue on every gap and none on a covered flow. It can't tell whether the issue is still open, since no check calls Linear (wow 4): when a gap's issue is Done, mark the flow covered or name a new issue in the same commit. `wow-guard all` skips a repo without the file.
 
 ## Postmortems
 
@@ -57,10 +57,10 @@ Every incident in production gets a postmortem, written once it's stable, as one
 2. **Root cause.** The chain from the change to the failure, with the commit.
 3. **Why the checks missed it.** Each check that could have caught it, and why it didn't: not run, wrong seam, rendered instead of called, error swallowed.
 4. **How it was found.** By a check, a user or by chance, and how long after it started.
-5. **Prevention.** Each fix as a node id in the graph, with its planted break. A flow it touched gets its line in `.wow/core-flows.jsonl` updated.
+5. **Prevention.** Each fix as a Linear issue, with the check that will be red first (wow 3). A flow it touched gets its line in `.wow/core-flows.jsonl` updated.
 6. **Timeline.** UTC times, one line each.
 
-The page is a report, not a decision: link it from the nodes it creates, and from the ledger only if one of them needs the operator.
+The page is a report, not a decision: link it from the issues it creates, and label one `needs-isaac` only if it needs the operator (wow 12).
 
 ## Stacks
 
@@ -77,7 +77,7 @@ The page is a report, not a decision: link it from the nodes it creates, and fro
 
 ### Adopting it
 
-Each step has a check; steps marked *ledger* open an item on the project's `.wow/needs-isaac.jsonl`.
+Each step has a check; steps marked *operator* need an issue labelled `needs-isaac` (wow 12).
 
 TypeScript and Convex web app:
 
@@ -86,16 +86,16 @@ TypeScript and Convex web app:
 3. Turn on `wow/no-v-any` and run `wow-ratchet --seed=wow/no-v-any`. *Check:* add one `v.any()`; the ratchet fails on that file.
 4. Delete each hand-written twin of a validator, deriving the type instead. *Check:* change a field in the validator; the type check fails where the old twin was used.
 5. Set `consoleHandles: false` for `no-silent-catch` on server code, and add a scenario per background path that fails it and checks the error row and the failure state. *Check:* remove the error-log write; its scenario goes red.
-6. Write `.wow/core-flows.jsonl`, with a node for each gap. *Check:* `wow-guard core-flows` passes; point a gap at a done node and it fails.
-7. Add the server smoke to the post-deploy check. *Ledger:* `secret`, the test account's credentials. *Check:* point one call at a path that throws; the post-deploy check goes red.
-8. Add the traffic watch. *Ledger:* `action`, the staff address it sends to. *Check:* feed it an hour with zero of one event; it goes red and sends.
-9. Write a postmortem for the last incident, if any, from the template. *Check:* each prevention item is a node in the graph.
+6. Write `.wow/core-flows.jsonl`, with an issue for each gap. *Check:* `wow-guard core-flows` passes; remove a gap's issue and it fails.
+7. Add the server smoke to the post-deploy check. *Operator:* `secret`, the test account's credentials. *Check:* point one call at a path that throws; the post-deploy check goes red.
+8. Add the traffic watch. *Operator:* `action`, the staff address it sends to. *Check:* feed it an hour with zero of one event; it goes red and sends.
+9. Write a postmortem for the last incident, if any, from the template. *Check:* each prevention item is an issue in Linear.
 
 Godot game:
 
 1. Pin the wow commit and run `wow-guard all` if the repo has a `package.json`, or `node <wow>/bin/wow-guard.mjs core-flows` from its root. *Check:* it passes on the flow list.
-2. Choose a test runner and pin it, with its reason in `dependencies.json`. *Ledger:* only if it costs money. *Check:* a test written to fail makes the headless run exit nonzero.
+2. Choose a test runner and pin it, with its reason in `dependencies.json`. *Operator:* only if it costs money. *Check:* a test written to fail makes the headless run exit nonzero.
 3. Add a headless scenario for each step of the core loop. *Check:* break one step's logic; its scenario fails.
-4. Make script errors fail a headless run, and decide where players' crashes and errors land and who reads them. *Ledger:* `decision` or `action` if that needs an outside service. *Check:* a planted script error turns the run red.
-5. Write `.wow/core-flows.jsonl`, with a node for each gap. *Check:* `wow-guard core-flows` passes; point a gap at a done node and it fails.
-6. Write a postmortem for each incident, from the template. *Check:* each prevention item is a node.
+4. Make script errors fail a headless run, and decide where players' crashes and errors land and who reads them. *Operator:* `decision` or `action` if that needs an outside service. *Check:* a planted script error turns the run red.
+5. Write `.wow/core-flows.jsonl`, with an issue for each gap. *Check:* `wow-guard core-flows` passes; remove a gap's issue and it fails.
+6. Write a postmortem for each incident, from the template. *Check:* each prevention item is an issue in Linear.

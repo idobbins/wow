@@ -62,8 +62,6 @@ test("all runs every guard and fails if any fails", () => {
     status: 1,
     stdout: [
       "wow-guard deps: every dependency is in dependencies.json with a reason",
-      "wow-guard dag: no .wow/dag.jsonl yet, skipped; `wow-guard dag` requires it",
-      "wow-guard needs-isaac: no .wow/needs-isaac.jsonl yet, skipped; `wow-guard needs-isaac` requires it",
       "wow-guard core-flows: no .wow/core-flows.jsonl yet, skipped; `wow-guard core-flows` requires it",
       "",
     ].join("\n"),
@@ -72,6 +70,6 @@ test("all runs every guard and fails if any fails", () => {
   assert.deepEqual(guard(root, "nope"), {
     status: 2,
     stdout: "",
-    stderr: "usage: wow-guard deps|dashes|dag|needs-isaac|core-flows|all, or wow-guard answer <path>\n",
+    stderr: "usage: wow-guard deps|dashes|core-flows|all\n",
   });
 });

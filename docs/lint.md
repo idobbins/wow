@@ -86,6 +86,6 @@ Use a fresh `mktemp -d` folder for output, never a fixed `/tmp` name, and run on
    ```
 
    Each seed is one full lint run, so 35 rules take a few minutes. *Check:* `pnpm wow-ratchet` exits 0, and one more planted finding of a seeded rule makes it exit 1.
-8. **Drop what's redundant** and land it: remove `--type-aware` and `--report-unused-disable-directives-severity` from the scripts, and put the diff, the planted breaks and the timings in the unit's proof (wow 13).
+8. **Drop what's redundant** and land it: remove `--type-aware` and `--report-unused-disable-directives-severity` from the scripts, and put the diff, the planted breaks and the timings in the issue's proof (wow 13).
 
 The preset's own guide turns each newly failing rule `"off"`, then turns them back on one at a time. wow seeds them in the ratchet instead. An `"off"` rule lets new code add the same mistake until someone turns it back on. A seeded rule fails on one more finding the day it lands, and its counts only go down.

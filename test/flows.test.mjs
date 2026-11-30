@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { guard, project, WOW } from "./project.mjs";
 
-const OK = "wow-guard core-flows: every flow is sound, and every gap is a node still open\n";
+const OK = "wow-guard core-flows: every flow is sound, and every gap names its issue\n";
 const T = "2026-11-17T19:50:00Z";
 const flow = (id, status, more = {}) => ({
   id,
@@ -13,33 +13,16 @@ const flow = (id, status, more = {}) => ({
   scenarios: status === "uncovered" ? [] : [`test/${id}.test.ts`],
   ...more,
 });
-// A sound list: one covered, one partly covered with its gap open as 0002, one uncovered as 0003.
+// A sound list: one covered, one partly covered with its gap open as FL-2, one uncovered as FL-3.
 const SOUND = [
   flow("0001", "covered"),
-  flow("0002", "partly", { node: "0002" }),
-  flow("0003", "uncovered", { node: "0003" }),
+  flow("0002", "partly", { issue: "FL-2" }),
+  flow("0003", "uncovered", { issue: "FL-3" }),
 ];
-const node = (id, status) => ({
-  id,
-  title: `Unit ${id}`,
-  status,
-  deps: [],
-  ...(status === "done" ? { proof: "commit abc1234" } : {}),
-  created: T,
-  updated: T,
-});
-const DAG = [node("0001", "done"), node("0002", "todo"), node("0003", "doing")];
 const jsonl = (rows) =>
   rows.map((r) => (typeof r === "string" ? r : JSON.stringify(r))).join("\n") + "\n";
-const flowsGuard = (flows, dag = DAG) =>
-  guard(
-    project({
-      "package.json": {},
-      ".wow/core-flows.jsonl": jsonl(flows),
-      ...(dag ? { ".wow/dag.jsonl": jsonl(dag) } : {}),
-    }),
-    "core-flows",
-  );
+const flowsGuard = (flows) =>
+  guard(project({ "package.json": {}, ".wow/core-flows.jsonl": jsonl(flows) }), "core-flows");
 const fails = (...messages) => ({
   status: 1,
   stdout: "",
@@ -82,27 +65,22 @@ const CASES = [
     fails(':1: "updated" must be a UTC ISO 8601 time, like 2026-11-16T22:04:00Z'),
   ],
   [
-    "a gap without its node",
-    [SOUND[0], without(SOUND[1], "node"), without(SOUND[2], "node")],
+    "a gap without its issue",
+    [SOUND[0], without(SOUND[1], "issue"), without(SOUND[2], "issue")],
     fails(
-      ':2: a partly flow needs "node", the unit that closes its gap (wow 13)',
-      ':3: an uncovered flow needs "node", the unit that closes its gap (wow 13)',
+      ':2: a partly flow needs "issue", the one that closes its gap (wow 13)',
+      ':3: an uncovered flow needs "issue", the one that closes its gap (wow 13)',
     ),
   ],
   [
-    "a gap whose node isn't in the graph",
-    at(2, { ...SOUND[2], node: "0009" }),
-    fails(":3: node 0009 isn't in .wow/dag.jsonl"),
+    "a gap whose issue isn't an identifier",
+    at(2, { ...SOUND[2], issue: "the billing one" }),
+    fails(':3: "issue" must be an issue identifier, like "FL-12"'),
   ],
   [
-    "a gap whose node is done",
-    at(1, { ...SOUND[1], node: "0001" }),
-    fails(":2: node 0001 is done, so the flow is covered now, or needs a new node"),
-  ],
-  [
-    "a covered flow that still names a node",
-    at(0, { ...SOUND[0], node: "0002" }),
-    fails(':1: a covered flow names no "node"; its gap is closed'),
+    "a covered flow that still names an issue",
+    at(0, { ...SOUND[0], issue: "FL-2" }),
+    fails(':1: a covered flow names no "issue"; its gap is closed'),
   ],
   [
     "covered with no scenario, and uncovered with one",
@@ -116,25 +94,13 @@ const CASES = [
 for (const [rule, flows, expected] of CASES)
   test(`fails on ${rule}`, () => assert.deepEqual(flowsGuard(flows), expected));
 
-test("a gap fails without a graph to hold its node", () => {
-  assert.deepEqual(
-    flowsGuard(SOUND, null),
-    fails(":2: node 0002 isn't in .wow/dag.jsonl", ":3: node 0003 isn't in .wow/dag.jsonl"),
-  );
-});
-
-test("core-flows requires the file; all skips a project that has none yet", () => {
-  const root = project({ "package.json": {} });
-  assert.deepEqual(guard(root, "core-flows"), {
+test("core-flows requires the file", () => {
+  assert.deepEqual(guard(project({ "package.json": {} }), "core-flows"), {
     status: 1,
     stdout: "",
     stderr:
       "wow-guard core-flows: .wow/core-flows.jsonl is missing: list the core user flows there, one per line (https://github.com/idobbins/wow/blob/main/docs/reliability.md#core-flows)\n",
   });
-  assert.match(
-    guard(root, "all").stdout,
-    /wow-guard core-flows: no \.wow\/core-flows\.jsonl yet, skipped; `wow-guard core-flows` requires it\n/,
-  );
 });
 
 test("wow's own flow list passes", () => {
