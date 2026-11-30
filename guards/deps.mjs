@@ -1,13 +1,14 @@
-// Every dependency in every manifest has a recorded reason in dependencies.json (wow 7), and no
-// check drives a browser (wow 2). A headless browser the product runs, such as a PDF renderer, is
-// allowed only as a product dependency listed under dependencies.json's "runtime" key.
+// Every dependency in every manifest has a recorded reason in dependencies.json (wow 7), and a
+// browser is driven only for a reason (wow 2): a browser test's package is listed under
+// dependencies.json's "browser" key with what its tests catch, and a headless browser the product
+// runs, such as a PDF renderer, under "runtime" as a product dependency.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
-// Test runners and WebDriver: they only ever drive a browser for a check, so "runtime" can't allow them.
+// Test runners and WebDriver: they only ever drive a browser for a check, so only "browser" allows them.
 const BROWSER_TESTS =
   /^(@playwright\/test|jest-puppeteer|selenium-webdriver|webdriverio|webdriver|@wdio\/.*|wdio-.*|cypress|@cypress\/.*|nightwatch|@nightwatch\/.*|testcafe(-.*)?|chromedriver|geckodriver|@vitest\/browser(-.*)?|fantoccini|thirtyfour)$/;
-// Headless browsers, which a product may run under "runtime".
+// Headless browsers, which a product may run under "runtime", or tests under "browser".
 const HEADLESS =
   /^(@playwright\/.*|playwright(-.*)?|@puppeteer\/.*|puppeteer(-.*)?|@cloudflare\/(puppeteer|playwright)|@sparticuz\/chromium(-min)?|headless_chrome|chromiumoxide)$/;
 const drivesBrowser = (name) => BROWSER_TESTS.test(name) || HEADLESS.test(name);
@@ -63,23 +64,28 @@ export function npmDependencies(text) {
 /**
  * Problems for `manifests` ({ ecosystem, file, all, names, product }, paths relative to the project
  * root) against `record`, the parsed dependencies.json: { npm: { dir: { name: reason } }, cargo: ...,
- * runtime: { npm: ..., cargo: ... } }. A runtime entry is a headless browser's reason, in place of
- * its plain one.
+ * runtime: { npm: ..., cargo: ... }, browser: { npm: ..., cargo: ... } }. A runtime entry is the
+ * reason a product runs a headless browser, and a browser entry the reason a check drives one; either
+ * stands in place of the plain one.
  */
 export function depsProblems(manifests, record) {
   const problems = [];
   const seen = new Set();
-  const { runtime = {}, ...plain } = record;
+  const { runtime = {}, browser = {}, ...plain } = record;
   for (const { ecosystem, file, all, names, product } of manifests) {
     const dir = dirname(file);
     seen.add(`${ecosystem} ${dir}`);
     const reasons = plain[ecosystem]?.[dir];
     const browsers = runtime[ecosystem]?.[dir];
+    const tests = browser[ecosystem]?.[dir];
     const allowed = isMap(browsers) ? browsers : {};
+    const tested = isMap(tests) ? tests : {};
     for (const name of new Set(all)) {
-      if (!drivesBrowser(name)) continue;
+      if (!drivesBrowser(name) || name in tested) continue;
       if (!(name in allowed))
-        problems.push(`${file}: ${name} drives a browser, and browser tests are banned (wow 2)`);
+        problems.push(
+          `${file}: ${name} drives a browser, so list it under browser in dependencies.json with what its tests catch that nothing faster can (wow 2)`,
+        );
       else if (BROWSER_TESTS.test(name))
         problems.push(
           `${file}: ${name} only drives browser tests, so runtime can't allow it (wow 2)`,
@@ -87,13 +93,14 @@ export function depsProblems(manifests, record) {
       else if (!product.includes(name))
         problems.push(`${file}: ${name} is under runtime, so make it a product dependency (wow 2)`);
     }
-    if (!reasons && !browsers) {
+    if (!reasons && !browsers && !tests) {
       problems.push(`${file}: add "${dir}" to dependencies.json under ${ecosystem}`);
       continue;
     }
     const tables = [
       ["", reasons ?? {}],
       ["runtime ", browsers ?? {}],
+      ["browser ", tests ?? {}],
     ];
     const malformed = tables.filter(([, table]) => !isMap(table));
     for (const [key] of malformed)
@@ -112,13 +119,14 @@ export function depsProblems(manifests, record) {
           problems.push(`dependencies.json: ${key}${dir} lists ${name} without a reason`);
         else if (key && !drivesBrowser(name))
           problems.push(
-            `dependencies.json: runtime ${dir} lists ${name}, which drives no browser; give its reason under ${ecosystem}`,
+            `dependencies.json: ${key}${dir} lists ${name}, which drives no browser; give its reason under ${ecosystem}`,
           );
       }
   }
   for (const [key, ecosystems] of [
     ["", plain],
     ["runtime ", runtime],
+    ["browser ", browser],
   ])
     for (const [ecosystem, dirs] of Object.entries(ecosystems))
       for (const dir of Object.keys(dirs))
