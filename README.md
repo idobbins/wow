@@ -185,9 +185,9 @@ Write every decision down in one place, and put every question so it can be answ
 
 **Why:** Deciding in conversation feels done. Those decisions get lost between threads and agents, and a question without a recommendation hands the analysis back to the operator.
 
-- **One record.** A decision goes on the Linear issue or project it decides (wow 13), as a comment with the operator's words, who and when. Briefs cite it by issue. Backfill any decision made only in conversation. Moving the record somewhere else is itself a decision.
+- **One record.** A decision goes on the Linear issue or project it decides ([Linear](#linear)), as a comment with the operator's words, who and when. Briefs cite it by issue. Backfill any decision made only in conversation. Moving the record somewhere else is itself a decision.
 - **Ask in the thread.** T3 is where the operator answers. Ask in a question card that stands on its own: the question, the options and the recommendation, with no links to files the card can't show.
-- **What outlives the turn waits in Linear.** An ask still open when the turn ends goes on its issue, with the `needs-isaac` label and the recommendation in a comment. That label is the whole list of what waits on the operator ([details](docs/operator.md)).
+- **What outlives the turn waits in Linear.** An ask still open when the turn ends becomes an issue of its own, labelled `needs-isaac`, with the options and the recommendation, and the work it holds up is blocked by it. That label is the whole list of what waits on the operator ([details](docs/operator.md)).
 - **Dense, numbered and recommended.** List the quickest calls first, each with a recommendation.
 - **Review in the thread.** Put findings, drafts and decisions in the reply itself, as concise markdown. Make an HTML page only for something visual (a chart, a mockup, a diagram) or when the operator asks, and still put the substance in the reply.
 - **"I don't know" is an answer.** Take the recommendation, or explain the item better if it matters.
@@ -198,24 +198,112 @@ Write every decision down in one place, and put every question so it can be answ
 
 *When:* starting, finishing or choosing work.
 
-Work is recorded in Linear: issues, the blocked-by links between them, and the projects and cycles they sit in. That's the graph. Plan by reading it, build only what's ready, and write to it only what the record needs ([how](docs/linear.md)).
+The work is a graph in Linear: issues, and the blocked-by links between them, in projects and one-week cycles. Plan by reading it, build only what's ready, and write to it only what the record needs. [Linear](#linear) says how.
 
-**Why:** A plan kept in chat drifts from the code. A plan kept in the repo costs a commit for every change of status: in one repo, a fifth of the commits on main were bookkeeping. Linear holds the record without touching main, shows it to the operator without a query, and already has the words for it. Left alone it bloats the other way, with labels, templates and rules nobody reads, so the structure stays small and the operator approves it.
+**Why:** A plan kept in chat drifts from the code. A plan kept in the repo costs a commit for every change of status: in one repo, a fifth of the commits on main were bookkeeping. Linear holds the record without touching main, shows it to the operator without a query, and has the words for it already. Left alone it bloats the other way, with labels, templates and rules nobody reads, so the structure stays small and the operator approves it (wow 11).
 
-- **Follow the [Linear Method](https://linear.app/method), in Linear's words.** An issue is one task with a clear outcome (wow 4), small enough to land in a day, built in one thread on one branch. A project is 1 to 3 weeks of issues toward one outcome, with a short brief and one owner; a bigger one is staged with milestones. An initiative is a direction. A cycle is the week's committed set. Don't coin other names (wow 6).
-- **Write issues, not stories.** A short title that states the task. A description only as long as the work needs: the outcome, the files when known, and the check that will be red first (wow 3). Quote feedback directly and link the conversation.
-- **The operator approves structure (wow 11).** Propose a team, initiative, project, milestone or label as a list with a recommendation, and create it only on a yes. Issues, sub-issues, blocked-by links and comments need no approval.
-- **Native fields before labels.** Ready is the state Todo. Urgent is the priority. The area is the project. A wait on other work is a blocked-by link. The only labels are the repo, Bug or Feature, and `needs-isaac`.
-- **Each repo names its control plane.** Its `AGENTS.md` gives the Linear workspace, team and repo label ([the two workspaces](docs/linear.md#control-planes)). Agents reach Linear through the MCP server T3 gives that project, and never hold a key.
-- **One-week cycles.** The cycle is what's committed this week. Pull from it and from nothing else; what's unfinished rolls over.
-- **Ready means** Todo in the current cycle, nothing that blocks it still open, a clear outcome, a check that will be red first, no open decision and nothing external. An issue missing one of these becomes a question, ranked by what its answer unblocks (wow 12). Plan nothing else.
-- **Claim by starting.** When work starts, move the issue to In Progress and link it to its thread in T3. That's the claim, so look for it before starting one. Mark it Done when its commit is on main, with the commit in a comment. A typical issue needs no other write.
-- **Spend the API like data (wow 8).** Read the graph in one filtered query, never poll, and keep Linear calls to the lead thread: a delegate gets its issue in its brief. The limit is per person, across every machine.
+- **Ready means** Todo in the current cycle, nothing that blocks it still open, a clear outcome (wow 4), a check that will be red first (wow 3), no open decision and nothing external. An issue missing one of these becomes a question, ranked by what its answer unblocks (wow 12). Plan nothing else.
 - **Build in parallel, ship in batches.** Count issues in flight against the cap (wow 11), and share no files between them. Give each its own T3 thread and worktree, on a machine with room. Everything reaches main through one trunk, usually the bottleneck, and its wait grows as 1/(1 - busy). When one push lands, the next takes everything waiting that shares no files and proves it once. A red batch is bisected.
 - **Re-plan on events:** an issue lands or fails, an answer arrives, work comes in. Read the ready list again. A failed issue goes back to In Progress, never ahead.
+- **One speed issue.** Each team keeps one issue that owns how fast work reaches main, measured from the repo's history: ready to main at p50 and p90, the loop at p50, the share of red batches, and how busy main is. It's Done, with the latest numbers in a comment, while the ship path keeps its budget (wow 2) and main stays under its busy limit (wow 11). When either breaks, reopen it. A commit's author date is when the work was ready and its committer date on main is when it landed, since pushes aren't in git.
+
+## Linear
+
+The record of work lives in Linear and follows the [Linear Method](https://linear.app/method). Use Linear's own objects under their own names: an initiative, a project, a milestone, a cycle, an issue, a sub-issue. Coin no other names, and keep no copy of the record anywhere else (wow 6). Where this section and the Method disagree, the operator decides which one changes.
+
+### Control planes
+
+Work and personal repos live in separate workspaces, each reached through its own MCP server on its own machine. A server is given only to its workspace's projects, so an agent in a Fund Launch repo can't see personal issues, and the reverse.
+
+| Workspace | Team | Repos | MCP server | Machine |
+| --- | --- | --- | --- | --- |
+| `fundlaunch` | `FL` | fundlaunch-ai, prometheus | `linear-fundlaunch` | fleet |
+| `fundlaunch` | `POD` | openpod | `linear-fundlaunch` | fleet |
+| `idobbins` | `I7` | every personal repo | `linear-idobbins` | pop-os |
+
+Every repo's `AGENTS.md` opens with these two lines, filled in from its row:
+
+```md
+Follow https://github.com/idobbins/wow. Where this AGENTS.md disagrees with it, this AGENTS.md wins.
+Work record: Linear workspace `fundlaunch`, team `FL`, label `repo/fundlaunch-ai`.
+```
+
+- **Keys stay in T3.** A key is stored once per machine, from T3's secure prompt, as the MCP server's header (wow 11). No agent holds one, and none is written to a file or an issue.
+- **Lead threads talk to Linear.** A machine without the server doesn't touch Linear: its agents are delegates, and a delegate gets its issue in its brief.
+- **Spend the API like data (wow 8).** Linear counts requests per person, across every machine and key. Read the graph in one filtered query, never poll, and make only the writes below.
+
+### Structure
+
+The operator approves every initiative, project, milestone, team and label before it exists (wow 11). Propose them as a list with a recommendation, and create one only on a yes.
+
+| Object | What it is here | Rule from the Method |
+| --- | --- | --- |
+| Initiative | A direction: what matters over months, and why. | Few, ambitious, each with a measurable goal. |
+| Project | 1 to 3 weeks of issues toward one outcome. | A short brief (why, what, how) and one named owner. Scope it down; if it can't be, stage it. |
+| Milestone | A stage of a project too big to scope down. | Only where staging is needed. |
+| Cycle | One week: the committed set. | Unfinished issues roll over by themselves. Mix fixes in with features. |
+| Issue | One task with a clear outcome, small enough to land in a day. | Plain words, not a user story. |
+| Sub-issue | A piece of an issue that turned out to be more than one task. | Split rather than let an issue grow. |
+
+States are the ones Linear ships with: Backlog, Todo, In Progress, In Review, Done, Canceled, Duplicate. Todo means ready and committed, In Progress means a thread has it, and In Review means it's on main and waits for the operator to look.
+
+Labels are a fixed set, and anything else needs the operator's yes:
+
+| Label | When |
+| --- | --- |
+| `repo/<name>` | One per issue, where a team holds more than one repo. |
+| `Bug`, `Feature` | When it's one of them. |
+| `needs-isaac` | The issue waits on one of the operator's gates (wow 12). |
+
+Everything else is a field already: priority for urgency, a project for the area, a blocked-by link for a wait, a link and a quote for where feedback came from.
+
+### Issues
+
+- **Title:** the task, short enough to scan in a list: "Send the calendar invite on sign-up", not "As a user, I want...".
+- **Description:** optional, and only what the work needs: the outcome (wow 4), the files when known, and the check that will be red first (wow 3). Put long agent detail, such as a plan or a file list, in a collapsed "Agent notes" section at the end.
+- **Small.** If it won't land in a day, split it into sub-issues before starting.
+- **Feedback:** quote the person directly and link the conversation. When filing for someone else, describe the problem and let whoever builds it rewrite it as a task.
+- **Decisions:** the operator's words in a comment, with who and when (wow 12).
+- **Look before filing.** Search for the issue first; a duplicate is marked Duplicate of the original, not left open.
+
+### Dependencies
+
+The blocked-by link is the graph's edge. Linear marks a blocked issue and lifts the mark when its blocker closes, so the link carries the dependency and nothing else needs to.
+
+- **Link a true wait, when it's found.** If B can't start until A is done, mark B blocked by A. A blocker named only in a description is a link not yet made: make it.
+- **Order is not a dependency.** Two issues that merely touch the same files, or that should ship in a certain order, aren't blocked by each other; that's the batch's business (wow 13). A link that isn't a true wait holds work back for nothing.
+- **A wait on the operator is an issue too.** The ask is its own issue, labelled `needs-isaac`, and the work it holds up is blocked by it. When the answer lands, close the ask and the work is free.
+- **A wait outside the team** (a vendor, a person, another team's issue) is a blocked-by link where the thing is an issue, and otherwise one line in the description naming who and what, with the issue left in Backlog.
+- **Related and Duplicate are not waits.** Use Related to point at context and Duplicate to merge; neither blocks.
+- **Sub-issues break work down; links order it.** A parent is done when its sub-issues are. Don't use a parent to say "do these first".
+- **Clean up on close.** When a blocker is canceled, not done, decide whether the work it blocked still stands, and remove the link or cancel the work.
+- **Changing links you didn't add** waits for the operator's yes.
+
+### Cycles
+
+- **One week.** The cycle is what's committed this week: Todo issues in it are the ready list.
+- **Plan on events, not on a schedule.** Pull from Backlog into the cycle when an issue becomes ready, and leave the rest in Backlog.
+- **Mix the work.** Fixes go into the same cycle as features, not into a later one.
 - **Keep the backlog small.** What matters comes back. Cancel what won't be built instead of keeping it.
-- **Write the changelog.** A repo that ships to users keeps one, written as the work lands.
-- **One speed issue.** Each team keeps one issue that owns how fast work reaches main, measured from the repo's history: ready to main at p50 and p90, the loop at p50, the share of red batches, and how busy main is. It's Done, with the latest numbers in a comment, while the ship path keeps its budget (wow 2) and main stays under its busy limit (wow 11). When either breaks, reopen it.
+
+### The writes an issue needs
+
+1. **Start:** set the state to In Progress and link the issue to its thread in T3. Check both before starting: either means it's taken.
+2. **Land:** when its commit is on main, set the state to Done (or In Review, when the operator should look) and add one comment with the commit and the proof's command and output (wow 3).
+
+Add a blocked-by link when a wait is found, and the `needs-isaac` label when an ask outlives the turn. Write nothing else as work proceeds: no status notes, no progress comments.
+
+### Reading the graph
+
+Ask for what's ready in one filtered query: the team, the current cycle, the state Todo, and the repo's label, with each issue's blocked-by links. An issue is ready when everything that blocks it is closed. Read once per plan, and again on an event (wow 13).
+
+### Launches and the changelog
+
+Ship small and often, and launch each piece as it's ready, not saved up for one big moment. A repo that ships to users keeps a changelog, written as each piece lands.
+
+### History
+
+Before Linear, each repo kept its work in `.wow/dag.jsonl`, with the operator's open items in `.wow/needs-isaac.jsonl`. Every node and item was imported as an issue that keeps its original dates, its blocked-by links, the operator's decisions as dated comments, and the old node id in its text, so a commit that says "node 1874" can still be found. The files are removed from the repos once imported; git keeps them.
 
 ## Toolchain
 

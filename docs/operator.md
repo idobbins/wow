@@ -12,12 +12,12 @@ Ask only for the gates in wow 11. For anything reversible, make the call and off
 
 ## Between threads
 
-An ask the operator hasn't answered when the turn ends goes on the Linear issue it holds up:
+An ask the operator hasn't answered when the turn ends becomes a Linear issue of its own:
 
-1. Add the `needs-isaac` label.
-2. Add one comment: the question, the options and the recommendation, as the card had them.
+1. Title it as the ask, label it `needs-isaac`, and put the options and the recommendation in its description, as the card had them.
+2. Mark the work it holds up as blocked by it ([dependencies](../README.md#dependencies)).
 
-That label, filtered in Linear, is the whole list of what waits on the operator. When the answer comes, put the operator's words in a comment on the same issue, with who and when, and remove the label. An ask that holds up no issue yet gets an issue of its own, titled as the ask.
+That label, filtered in Linear, is the whole list of what waits on the operator. When the answer comes, put the operator's words in a comment on the ask, with who and when, and close it; the work it blocked is free.
 
 Never write a secret's value in an issue or a comment. An ask for a secret names what's needed and where it will live.
 
