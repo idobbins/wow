@@ -219,11 +219,11 @@ The record of work lives in Linear and follows the [Linear Method](https://linea
 
 Work and personal repos live in separate workspaces, each reached through its own MCP server on its own machine. A server is given only to its workspace's projects, so an agent in a Fund Launch repo can't see personal issues, and the reverse.
 
-| Workspace | Team | Repos | MCP server | Machine |
-| --- | --- | --- | --- | --- |
-| `fundlaunch` | `FL` | fundlaunch-ai, prometheus | `linear-fundlaunch` | fleet |
-| `fundlaunch` | `POD` | openpod | `linear-fundlaunch` | fleet |
-| `idobbins` | `I7` | every personal repo | `linear-idobbins` | pop-os |
+| Workspace | Team | Repos | MCP server | Machine | Deciders |
+| --- | --- | --- | --- | --- | --- |
+| `fundlaunch` | `FL` | fundlaunch-ai, prometheus | `linear-fundlaunch` | fleet | Isaac, Bridger, Mason |
+| `fundlaunch` | `POD` | openpod | `linear-fundlaunch` | fleet | Isaac, Bridger, Mason |
+| `idobbins` | `I7` | every personal repo | `linear-idobbins` | pop-os | Isaac |
 
 Every repo's `AGENTS.md` opens with these two lines, filled in from its row:
 
@@ -263,6 +263,7 @@ Labels are a fixed set, and anything else needs the operator's yes:
 | `repo/<name>` | One per issue, where a team holds more than one repo. |
 | `Bug`, `Feature` | When it's one of them. |
 | `needs-isaac` | The issue waits on one of the operator's gates (wow 12). |
+| `needs-review` | A feature request a decider hasn't approved yet ([Feedback](#feedback)). |
 
 Everything else is a field already: priority for urgency, a project for the area, a blocked-by link for a wait, a link and a quote for where feedback came from.
 
@@ -274,6 +275,16 @@ Everything else is a field already: priority for urgency, a project for the area
 - **Feedback:** quote the person directly and link the conversation. When filing for someone else, describe the problem and let whoever builds it rewrite it as a task.
 - **Decisions:** the operator's words in a comment, with who and when (wow 12).
 - **Look before filing.** Search for the issue first; a duplicate is marked Duplicate of the original, not left open.
+
+### Feedback
+
+Feedback arrives in Slack, in the pod and by direct message. Each item becomes an issue, with the person quoted and the conversation linked, whoever raised it. Before it is filed, look for the issue it belongs to: the same ask from two people is one issue with both quoted.
+
+- **A bug starts right away.** Something that worked, or was promised, doesn't: file it as Bug, and it goes into the cycle like any other ready issue.
+- **A feature request waits for a decider,** unless a decider raised it. The deciders are the control-plane table's. A request from anyone else, a customer through staff, a teammate or an agent, is filed with the `needs-review` label and stays in Backlog. Each team keeps a shared view, "Feature requests to review", listing them.
+- **A decider decides in a comment.** Approve, decline or park, in their own words with who and when (wow 12). Approved: remove the label, and it can be slated. Declined: cancel it, and tell the person who asked. Parked: it stays in Backlog without the label, with the reason.
+- **Work already in flight may finish behind a flag.** A feature request that was being built before its review may be finished and landed behind a feature flag that's off for everyone. The flag stays off until a decider's decision is on the issue; turning it on is the decision taking effect.
+- **"Learn they can already" is not a feature.** When the ask is answered by what exists, the issue is a reply to send, not work to build.
 
 ### Dependencies
 
