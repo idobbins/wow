@@ -236,14 +236,19 @@ Work record: Linear workspace `fundlaunch`, team `FL`, label `repo/fundlaunch-ai
 
 The operator approves every initiative, project, milestone, team and label before it exists (wow 11). Propose them as a list with a recommendation, and create one only on a yes.
 
-| Object | What it is here | Rule from the Method |
+Each level is the Linear Method's, in its own words, with what it means at this scale. Agents land in days what a small team lands in weeks, so the Method's sizes shrink here and its definitions don't.
+
+| Object | The Linear Method says | Here |
 | --- | --- | --- |
-| Initiative | A direction: what matters over months, and why. | Few, ambitious, each with a measurable goal. |
-| Project | 1 to 3 weeks of issues toward one outcome. | A short brief (why, what, how) and one named owner. Scope it down; if it can't be, stage it. |
-| Milestone | A stage of a project too big to scope down. | Only where staging is needed. |
-| Cycle | One week: the committed set. | Unfinished issues roll over by themselves. Mix fixes in with features. |
-| Issue | One task with a clear outcome, small enough to land in a day. | Plain words, not a user story. |
-| Sub-issue | A piece of an issue that turned out to be more than one task. | Split rather than let an issue grow. |
+| Initiative | Initiatives show "what the most important streams of work are, why they matter, and how they are progressing", on a timeline "for the near future, slightly in front of you, and ideally a bit out of reach" ([Set the product direction](https://linear.app/method/product-direction)). "Create a goal that propels you forward in some measurable way" ([Set useful goals](https://linear.app/method/set-useful-goals)). | The few streams of work that matter this quarter, each with a goal that can be measured. They come from the operator. Never make one by sorting the backlog into piles. |
+| Project | "All projects and work should directly correlate to these goals." "Every project should have a named owner who's responsible for writing the project brief and delivery." ([Principles and practices](https://linear.app/method/introduction)). "Design projects so that they can be completed in 1–3 weeks with a team of 1–3 people" ([Scope projects down](https://linear.app/method/scope-projects)). | One outcome a customer would notice, under an initiative, with a short brief (why, what, how: "Aim for brevity") and the operator as its owner. Days to two weeks here. |
+| Milestone | "If there is no way to scope down the project, then break it down into stages" ([Scope projects down](https://linear.app/method/scope-projects)). | A stage of a project that can't be scoped down, and nothing else. |
+| Cycle | "Cycles create a healthy routine and focus teams on what needs to happen next." "Include bugs and other fixes as part of your cycles." ([Principles and practices](https://linear.app/method/introduction)). | One week: the committed set, fixes and features together. |
+| Issue | "An issue should describe a task with a clear, defined outcome." "If it's not a task, then it doesn't belong in the issue tracker." ([Write issues not user stories](https://linear.app/method/write-issues-not-user-stories)). "Break down work into smaller parts and create an issue for each one when possible" ([Principles and practices](https://linear.app/method/introduction)). | One task, built in one thread, small enough to land in a day. A fix for one customer is an issue in the cycle, with no project. |
+| Sub-issue | Larger features are "broken down into smaller, tangible pieces of work" ([Write issues not user stories](https://linear.app/method/write-issues-not-user-stories)). | A piece of an issue that turned out to be more than one task. |
+| Backlog | "You don't need to save every feature request or piece of feedback indefinitely" ([Principles and practices](https://linear.app/method/introduction)). | Small. What matters comes back; cancel what won't be built. |
+
+Most issues belong to no project: a project exists only where several issues add up to one outcome. Decide what goes first by whether it's an enabler or a blocker: "Prioritize things that help you move the needle this week or month" ([Prioritize enablers and blockers](https://linear.app/method/prioritize-enablers-and-blockers)).
 
 States are the ones Linear ships with: Backlog, Todo, In Progress, In Review, Done, Canceled, Duplicate. Todo means ready and committed, In Progress means a thread has it, and In Review means it's on main and waits for the operator to look.
 
