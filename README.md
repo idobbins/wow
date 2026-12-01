@@ -222,7 +222,7 @@ Work and personal repos live in separate workspaces, each reached through its ow
 | Workspace | Team | Repos | MCP server | Machine | Deciders |
 | --- | --- | --- | --- | --- | --- |
 | `fundlaunch` | `ENG` | fundlaunch-ai, prometheus, openpod | `linear-fundlaunch` | fleet | Isaac, Bridger, Mason |
-| `idobbins` | `I7` | every personal repo | `linear-idobbins` | pop-os | Isaac |
+| `idobbins` | `ENG` | every personal repo | `linear-idobbins` | pop-os | Isaac |
 
 Every repo's `AGENTS.md` opens with these two lines, filled in from its row:
 
