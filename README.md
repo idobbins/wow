@@ -233,7 +233,7 @@ Work record: Linear workspace `fundlaunch`, team `ENG`.
 
 - **Keys stay in T3.** A key is stored once per machine, from T3's secure prompt, as the MCP server's header (wow 11). No agent holds one, and none is written to a file or an issue.
 - **Lead threads talk to Linear.** A machine without the server doesn't touch Linear: its agents are delegates, and a delegate gets its issue in its brief.
-- **Spend the API like data (wow 8).** Linear counts requests per person, across every machine and key. Read the graph in one filtered query, never poll, and make only the writes below.
+- **Spend the API like data (wow 8).** Linear counts requests per person, across every machine and key. Read the graph in one filtered query, never poll, and make only the writes below. A bulk change (many issues at once) runs in the background, about 2 seconds a write: around 30 quick writes trip a burst limit. Read the issues back after it, since a write can report success and not apply.
 
 ### Structure
 
@@ -253,7 +253,7 @@ Each level is the Linear Method's, in its own words, with what it means at this 
 
 Most issues belong to no project: a project exists only where several issues add up to one outcome. Decide what goes first by whether it's an enabler or a blocker: "Prioritize things that help you move the needle this week or month" ([Prioritize enablers and blockers](https://linear.app/method/prioritize-enablers-and-blockers)).
 
-States are Linear's, plus one: Triage, Backlog, Todo, In Progress, Needs input, In Review, Done, Canceled, Duplicate. Triage holds requests a decider hasn't accepted yet ([Feedback](#feedback)). Todo means ready and committed. In Progress means a thread is working on it now. Needs input means it's stopped on a person, a decision, an approval or an action, and is assigned to whoever must act; when they've acted it goes back to In Progress (or Todo) and loses its assignee. In Review means it's on main and waits for the operator to look.
+States are Linear's, plus one: Triage, Backlog, Todo, In Progress, Needs input, In Review, Done, Canceled, Duplicate. Triage holds requests a decider hasn't accepted yet ([Feedback](#feedback)). Todo means ready and committed. In Progress means a thread is working on it now. Needs input means it's stopped on a person, a decision, an approval or an action, and is assigned to whoever must act; when they've acted it goes back to In Progress (or Todo) and loses its assignee. In Review means it's on main and has something for the operator to see: a change users will notice, or a call they made playing out. A change with nothing to see, such as a test, a flake, a budget or plumbing, goes straight to Done.
 
 Labels are a fixed set, and anything else needs the operator's yes:
 
@@ -271,6 +271,7 @@ Everything else is a field already: the assignee for who must act, a state for w
 - **Feedback:** quote the person directly and link the conversation. When filing for someone else, describe the problem and let whoever builds it rewrite it as a task.
 - **Decisions:** the operator's words in a comment, with who and when (wow 12).
 - **Look before filing.** Search for the issue first; a duplicate is marked Duplicate of the original, not left open.
+- **Name an issue by its identifier** (`ENG-12`) in commits, comments and briefs. Prose about the record names the team from the control-plane table, never a key typed into a rule: keys change, and Linear only redirects the old ones.
 
 ### Feedback
 
@@ -305,7 +306,8 @@ The blocked-by link is the graph's edge. Linear marks a blocked issue and lifts 
 ### The writes an issue needs
 
 1. **Start:** set the state to In Progress and link the issue to its thread in T3. Check both before starting: either means it's taken.
-2. **Land:** when its commit is on main, set the state to Done (or In Review, when the operator should look) and add one comment with the commit and the proof's command and output (wow 3). The commit message names the issue (`ENG-12`) and a `wip/` branch is named for it (`wip/ENG-12`), so Linear links the commit and its repo.
+2. **Land:** when its commit is on main, set the state to Done (or In Review, when there's something for the operator to see) and add one comment with the commit and the proof's command and output (wow 3). The commit message names the issue (`ENG-12`) and a `wip/` branch is named for it (`wip/ENG-12`), so Linear links the commit and its repo. Check the issue shows the commit; if Linear didn't attach it, attach the commit's URL yourself.
+3. **Waits to land:** work proven on a `wip/` branch that only the operator may land (wow 12) goes to Needs input, assigned to the operator, with the branch linked on the issue and one comment: the branch, its SHA, the proof, and why it waits. In Progress is never a parking place: it means a thread is on it now.
 
 Add a blocked-by link when a wait is found, and move the issue to Needs input, assigned to the operator, when an ask outlives the turn. Write nothing else as work proceeds: no status notes, no progress comments.
 
