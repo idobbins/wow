@@ -41,7 +41,7 @@ Each project lists the flows its users can't do without in `.wow/core-flows.json
 | `title` | The flow, as the user would say it, in one line. |
 | `status` | `covered`, `partly` or `uncovered`. |
 | `scenarios` | The checks that drive it, as paths or test names. `[]` when uncovered. |
-| `issue` | For `partly` and `uncovered`, the Linear issue that closes the gap, as `FL-12`. No `issue` when covered. |
+| `issue` | For `partly` and `uncovered`, the Linear issue that closes the gap, as `ENG-12`. No `issue` when covered. |
 
 ```sh
 jq -r 'select(.status != "covered") | "\(.id) \(.status) \(.title) -> \(.issue)"' .wow/core-flows.jsonl
@@ -60,7 +60,7 @@ Every incident in production gets a postmortem, written once it's stable, as one
 5. **Prevention.** Each fix as a Linear issue, with the check that will be red first (wow 3). A flow it touched gets its line in `.wow/core-flows.jsonl` updated.
 6. **Timeline.** UTC times, one line each.
 
-The page is a report, not a decision: link it from the issues it creates, and label one `needs-isaac` only if it needs the operator (wow 12).
+The page is a report, not a decision: link it from the issues it creates, and assign one to the operator only if it needs them (wow 12).
 
 ## Stacks
 
@@ -77,7 +77,7 @@ The page is a report, not a decision: link it from the issues it creates, and la
 
 ### Adopting it
 
-Each step has a check; steps marked *operator* need an issue labelled `needs-isaac` (wow 12).
+Each step has a check; steps marked *operator* need an issue assigned to the operator (wow 12).
 
 TypeScript and Convex web app:
 

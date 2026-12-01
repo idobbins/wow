@@ -75,7 +75,7 @@ const CASES = [
   [
     "a gap whose issue isn't an identifier",
     at(2, { ...SOUND[2], issue: "the billing one" }),
-    fails(':3: "issue" must be an issue identifier, like "FL-12"'),
+    fails(':3: "issue" must be an issue identifier, like "ENG-12"'),
   ],
   [
     "a covered flow that still names an issue",

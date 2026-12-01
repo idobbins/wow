@@ -18,7 +18,7 @@ const FIELDS = {
   issue: [
     false,
     (v) => typeof v === "string" && /^[A-Z][A-Z0-9]*-[1-9]\d*$/.test(v),
-    'an issue identifier, like "FL-12"',
+    'an issue identifier, like "ENG-12"',
   ],
 };
 

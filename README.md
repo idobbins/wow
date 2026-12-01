@@ -191,7 +191,7 @@ Write every decision down in one place, and put every question so it can be answ
 
 - **One record.** A decision goes on the Linear issue or project it decides ([Linear](#linear)), as a comment with the operator's words, who and when. Briefs cite it by issue. Backfill any decision made only in conversation. Moving the record somewhere else is itself a decision.
 - **Ask in the thread.** T3 is where the operator answers. Ask in a question card that stands on its own: the question, the options and the recommendation, with no links to files the card can't show.
-- **What outlives the turn waits in Linear.** An ask still open when the turn ends becomes an issue of its own, labelled `needs-isaac`, with the options and the recommendation, and the work it holds up is blocked by it. That label is the whole list of what waits on the operator ([details](docs/operator.md)).
+- **What outlives the turn waits in Linear.** An ask still open when the turn ends becomes an issue of its own, in Needs input and assigned to the operator, with the options and the recommendation, and the work it holds up is blocked by it. The operator's assigned issues are the whole list of what waits on them ([details](docs/operator.md)).
 - **Dense, numbered and recommended.** List the quickest calls first, each with a recommendation.
 - **Review in the thread.** Put findings, drafts and decisions in the reply itself, as concise markdown. Make an HTML page only for something visual (a chart, a mockup, a diagram) or when the operator asks, and still put the substance in the reply.
 - **"I don't know" is an answer.** Take the recommendation, or explain the item better if it matters.
@@ -221,15 +221,14 @@ Work and personal repos live in separate workspaces, each reached through its ow
 
 | Workspace | Team | Repos | MCP server | Machine | Deciders |
 | --- | --- | --- | --- | --- | --- |
-| `fundlaunch` | `FL` | fundlaunch-ai, prometheus | `linear-fundlaunch` | fleet | Isaac, Bridger, Mason |
-| `fundlaunch` | `POD` | openpod | `linear-fundlaunch` | fleet | Isaac, Bridger, Mason |
+| `fundlaunch` | `ENG` | fundlaunch-ai, prometheus, openpod | `linear-fundlaunch` | fleet | Isaac, Bridger, Mason |
 | `idobbins` | `I7` | every personal repo | `linear-idobbins` | pop-os | Isaac |
 
 Every repo's `AGENTS.md` opens with these two lines, filled in from its row:
 
 ```md
 Follow https://github.com/idobbins/wow. Where this AGENTS.md disagrees with it, this AGENTS.md wins.
-Work record: Linear workspace `fundlaunch`, team `FL`, label `repo/fundlaunch-ai`.
+Work record: Linear workspace `fundlaunch`, team `ENG`.
 ```
 
 - **Keys stay in T3.** A key is stored once per machine, from T3's secure prompt, as the MCP server's header (wow 11). No agent holds one, and none is written to a file or an issue.
@@ -244,8 +243,8 @@ Each level is the Linear Method's, in its own words, with what it means at this 
 
 | Object | The Linear Method says | Here |
 | --- | --- | --- |
-| Initiative | Initiatives show "what the most important streams of work are, why they matter, and how they are progressing", on a timeline "for the near future, slightly in front of you, and ideally a bit out of reach" ([Set the product direction](https://linear.app/method/product-direction)). "Create a goal that propels you forward in some measurable way" ([Set useful goals](https://linear.app/method/set-useful-goals)). | The few streams of work that matter this quarter, each with a goal that can be measured. They come from the operator. Never make one by sorting the backlog into piles. |
-| Project | "All projects and work should directly correlate to these goals." "Every project should have a named owner who's responsible for writing the project brief and delivery." ([Principles and practices](https://linear.app/method/introduction)). "Design projects so that they can be completed in 1–3 weeks with a team of 1–3 people" ([Scope projects down](https://linear.app/method/scope-projects)). | One outcome a customer would notice, under an initiative, with a short brief (why, what, how: "Aim for brevity") and the operator as its owner. Days to two weeks here. |
+| Initiative | Initiatives show "what the most important streams of work are, why they matter, and how they are progressing", on a timeline "for the near future, slightly in front of you, and ideally a bit out of reach" ([Set the product direction](https://linear.app/method/product-direction)). "Create a goal that propels you forward in some measurable way" ([Set useful goals](https://linear.app/method/set-useful-goals)). | The operator's alone: agents don't create, change or sort work into them. |
+| Project | "All projects and work should directly correlate to these goals." "Every project should have a named owner who's responsible for writing the project brief and delivery." ([Principles and practices](https://linear.app/method/introduction)). "Design projects so that they can be completed in 1–3 weeks with a team of 1–3 people" ([Scope projects down](https://linear.app/method/scope-projects)). | A focus area the operator names for the week or two (Legal, Financial Modeling), with the operator as its owner. A project is never a product or a repo: one team holds every product, and Linear's GitHub link says which repo a change is in. |
 | Milestone | "If there is no way to scope down the project, then break it down into stages" ([Scope projects down](https://linear.app/method/scope-projects)). | A stage of a project that can't be scoped down, and nothing else. |
 | Cycle | "Cycles create a healthy routine and focus teams on what needs to happen next." "Include bugs and other fixes as part of your cycles." ([Principles and practices](https://linear.app/method/introduction)). | One week: the committed set, fixes and features together. |
 | Issue | "An issue should describe a task with a clear, defined outcome." "If it's not a task, then it doesn't belong in the issue tracker." ([Write issues not user stories](https://linear.app/method/write-issues-not-user-stories)). "Break down work into smaller parts and create an issue for each one when possible" ([Principles and practices](https://linear.app/method/introduction)). | One task, built in one thread, small enough to land in a day. A fix for one customer is an issue in the cycle, with no project. |
@@ -254,22 +253,19 @@ Each level is the Linear Method's, in its own words, with what it means at this 
 
 Most issues belong to no project: a project exists only where several issues add up to one outcome. Decide what goes first by whether it's an enabler or a blocker: "Prioritize things that help you move the needle this week or month" ([Prioritize enablers and blockers](https://linear.app/method/prioritize-enablers-and-blockers)).
 
-States are the ones Linear ships with: Backlog, Todo, In Progress, In Review, Done, Canceled, Duplicate. Todo means ready and committed, In Progress means a thread has it, and In Review means it's on main and waits for the operator to look.
+States are Linear's, plus one: Triage, Backlog, Todo, In Progress, Needs input, In Review, Done, Canceled, Duplicate. Triage holds requests a decider hasn't accepted yet ([Feedback](#feedback)). Todo means ready and committed. In Progress means a thread is working on it now. Needs input means it's stopped on a person, a decision, an approval or an action, and is assigned to whoever must act; when they've acted it goes back to In Progress (or Todo) and loses its assignee. In Review means it's on main and waits for the operator to look.
 
 Labels are a fixed set, and anything else needs the operator's yes:
 
 | Label | When |
 | --- | --- |
-| `repo/<name>` | One per issue, where a team holds more than one repo. |
 | `Bug`, `Feature` | When it's one of them. |
-| `needs-isaac` | The issue waits on one of the operator's gates (wow 12). |
-| `needs-review` | A feature request a decider hasn't approved yet ([Feedback](#feedback)). |
 
-Everything else is a field already: priority for urgency, a project for the area, a blocked-by link for a wait, a link and a quote for where feedback came from.
+Everything else is a field already: the assignee for who must act, a state for where the work is, priority for urgency, a project for the area, a blocked-by link for a wait, a link and a quote for where feedback came from. Agents work through the operator's account and leave issues unassigned, so an assignee always means a person must act: an issue assigned to the operator, in Needs input, waits on one of their gates (wow 12). Which repo holds the work is the commit Linear's GitHub integration attaches, from a commit message that names the issue (`ENG-12`).
 
 ### Issues
 
-- **Title:** the task, short enough to scan in a list: "Send the calendar invite on sign-up", not "As a user, I want...".
+- **Title:** the task, short enough to scan in a list: "Send the calendar invite on sign-up", not "As a user, I want...". The identifier names the issue, so a title carries no code, tag or source prefix.
 - **Description:** optional, and only what the work needs: the outcome (wow 4), the files when known, and the check that will be red first (wow 3). Put long agent detail, such as a plan or a file list, in a collapsed "Agent notes" section at the end.
 - **Small.** If it won't land in a day, split it into sub-issues before starting.
 - **Feedback:** quote the person directly and link the conversation. When filing for someone else, describe the problem and let whoever builds it rewrite it as a task.
@@ -281,8 +277,8 @@ Everything else is a field already: priority for urgency, a project for the area
 Feedback arrives in Slack, in the pod and by direct message. Each item becomes an issue, with the person quoted and the conversation linked, whoever raised it. Before it is filed, look for the issue it belongs to: the same ask from two people is one issue with both quoted.
 
 - **A bug starts right away.** Something that worked, or was promised, doesn't: file it as Bug, and it goes into the cycle like any other ready issue.
-- **A feature request waits for a decider,** unless a decider raised it. The deciders are the control-plane table's. A request from anyone else, a customer through staff, a teammate or an agent, is filed with the `needs-review` label and stays in Backlog. Each team keeps a shared view, "Feature requests to review", listing them.
-- **A decider decides in a comment.** Approve, decline or park, in their own words with who and when (wow 12). Approved: remove the label, and it can be slated. Declined: cancel it, and tell the person who asked. Parked: it stays in Backlog without the label, with the reason.
+- **A feature request waits for a decider,** unless a decider raised it. The deciders are the control-plane table's. A request from anyone else, a customer through staff, a teammate or an agent, is filed in Triage, the team's inbox, which lists them.
+- **A decider decides in a comment.** Approve, decline or park, in their own words with who and when (wow 12). Approved: accept it into Backlog or Todo, and it can be slated. Declined: cancel it, and tell the person who asked. Parked: move it to Backlog, with the reason.
 - **Work already in flight may finish behind a flag.** A feature request that was being built before its review may be finished and landed behind a feature flag that's off for everyone. The flag stays off until a decider's decision is on the issue; turning it on is the decision taking effect.
 - **"Learn they can already" is not a feature.** When the ask is answered by what exists, the issue is a reply to send, not work to build.
 
@@ -292,7 +288,7 @@ The blocked-by link is the graph's edge. Linear marks a blocked issue and lifts 
 
 - **Link a true wait, when it's found.** If B can't start until A is done, mark B blocked by A. A blocker named only in a description is a link not yet made: make it.
 - **Order is not a dependency.** Two issues that merely touch the same files, or that should ship in a certain order, aren't blocked by each other; that's the batch's business (wow 13). A link that isn't a true wait holds work back for nothing.
-- **A wait on the operator is an issue too.** The ask is its own issue, labelled `needs-isaac`, and the work it holds up is blocked by it. When the answer lands, close the ask and the work is free.
+- **A wait on the operator is an issue too.** The ask is its own issue, in Needs input and assigned to the operator, and the work it holds up is blocked by it. When the answer lands, close the ask and the work is free.
 - **A wait outside the team** (a vendor, a person, another team's issue) is a blocked-by link where the thing is an issue, and otherwise one line in the description naming who and what, with the issue left in Backlog.
 - **Related and Duplicate are not waits.** Use Related to point at context and Duplicate to merge; neither blocks.
 - **Sub-issues break work down; links order it.** A parent is done when its sub-issues are. Don't use a parent to say "do these first".
@@ -309,13 +305,13 @@ The blocked-by link is the graph's edge. Linear marks a blocked issue and lifts 
 ### The writes an issue needs
 
 1. **Start:** set the state to In Progress and link the issue to its thread in T3. Check both before starting: either means it's taken.
-2. **Land:** when its commit is on main, set the state to Done (or In Review, when the operator should look) and add one comment with the commit and the proof's command and output (wow 3).
+2. **Land:** when its commit is on main, set the state to Done (or In Review, when the operator should look) and add one comment with the commit and the proof's command and output (wow 3). The commit message names the issue (`ENG-12`) and a `wip/` branch is named for it (`wip/ENG-12`), so Linear links the commit and its repo.
 
-Add a blocked-by link when a wait is found, and the `needs-isaac` label when an ask outlives the turn. Write nothing else as work proceeds: no status notes, no progress comments.
+Add a blocked-by link when a wait is found, and move the issue to Needs input, assigned to the operator, when an ask outlives the turn. Write nothing else as work proceeds: no status notes, no progress comments.
 
 ### Reading the graph
 
-Ask for what's ready in one filtered query: the team, the current cycle, the state Todo, and the repo's label, with each issue's blocked-by links. An issue is ready when everything that blocks it is closed. Read once per plan, and again on an event (wow 13).
+Ask for what's ready in one filtered query: the team, the current cycle, the state Todo and no assignee, with each issue's blocked-by links. An issue is ready when everything that blocks it is closed. Read once per plan, and again on an event (wow 13).
 
 ### Launches and the changelog
 
@@ -345,7 +341,7 @@ The rules a check can hold (wow 10) ship from this repo, so projects install the
 - **Guards.** `pnpm wow-guard all` runs each guard from the project root, and belongs in the loop (wow 10). Or name one: `deps`, `dashes` or `core-flows`. The record of work has no guard: it lives in Linear, and no check calls a live service (wow 4).
 - **deps.** Every dependency needs a reason in `dependencies.json`: `{ "npm": { "apps/web": { "react": "the UI" } }, "cargo": { ... } }`, keyed by the manifest's folder (wow 7). A package that drives a browser needs its reason in one of two places (wow 2). A browser test's goes under `"browser": { "npm": { ".": { "@playwright/test": "Word pages in Safari: layout no DOM test can see" } } }`, saying what its tests catch that nothing faster can. A headless browser the product runs is a product dependency, not a dev one, with its reason under `"runtime": { "npm": { "apps/pdf": { "playwright-core": "renders PDFs" } } }`. Listed only as a plain dependency, either fails. DOM-level test tools such as jsdom, happy-dom and Testing Library are not browsers and need only a plain reason.
 - **dashes.** Fails on an em dash in shipped code, outside comments: `"dashes": { "roots": ["apps/web/src"], "ignore": ["**/*.test.ts"] }`.
-- **core-flows.** Checks `.wow/core-flows.jsonl` (wow 4): one flow per line with known fields, ids unique and sorted, a status that matches its scenarios, and on every gap the Linear issue that closes it, as `FL-12` ([format](docs/reliability.md#core-flows)). `all` skips a project that has no file yet; `wow-guard core-flows` requires one.
+- **core-flows.** Checks `.wow/core-flows.jsonl` (wow 4): one flow per line with known fields, ids unique and sorted, a status that matches its scenarios, and on every gap the Linear issue that closes it, as `ENG-12` ([format](docs/reliability.md#core-flows)). `all` skips a project that has no file yet; `wow-guard core-flows` requires one.
 - **Lint.** Add `jsPlugins: ["wow/oxlint"]` beside the preset in `oxlint.config.ts` and turn rules on by name, as `"wow/no-silent-catch": "error"`. The rules: `require-disable-reason`, `no-low-value-comments`, `no-silent-catch`, `no-double-cast`, and for Convex, `no-catch-around-own-writes`, `no-any-returns` (every function declares a real `returns`) and `no-v-any`, for the ratchet. The two catch rules take `{ "throwers": [...] }`, the calls that rethrow. `no-double-cast` and the preset's `quality/no-chained-type-assertions` both report `as unknown as`, so a disable there names both.
 - **Ratchet.** `pnpm wow-ratchet [paths]` runs the project's own oxlint in place of a bare one. Each (rule, file) keeps exactly its budgeted count, so one more fails and one fewer fails until `wow-ratchet --write` lowers it. `--seed=<rule>` records a new rule's counts as it lands, and nothing raises one. Config: `"ratchet": { "budgets": "lint/grandfathered", "args": [...], "groups": [...], "concurrency": 1 }`. Groups are folders linted apart, and concurrency caps how many oxlint runs at once. It defaults to 1, since each run can take gigabytes on a shared machine (wow 11).
 - **Proof.** After `npm ci`, `npm test` plants a break for every guard, rule and ratchet step (wow 3).
