@@ -4,7 +4,7 @@ The operator works in T3 Code and reads the record in Linear (wow 12). Nothing e
 
 ## In the thread
 
-- **A decision** is asked in a question card that stands on its own: the question, the options and the recommendation. The card can't show files, so it links to none.
+- **A decision** is asked in a question card that stands on its own: the question, the options and the recommendation. The card can't show files, so it links to none. Card every decision the turn leaves open before it ends, without being asked: its own, and the operator's Needs input issues a call would move. Up to four questions to a card, the most unblocking first; a list of decisions in the reply is a missed card.
 - **A secret** is asked for with T3's secure prompt, and goes straight into the store that will use it (wow 11). A key from a prompt can only be used by the thread that asked, so a secret for another machine is asked for from a thread on that machine.
 - **Everything else** is the reply: what landed, what's running and what's waiting on whom, in numbers.
 
